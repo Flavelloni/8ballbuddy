@@ -214,7 +214,6 @@ internal val reelDesignStyles = """
     .desktop-reel-navigation button:disabled { opacity: .25; }
     @media(max-height: 700px) {
       .eight-ball-reel-intro { gap: 14px; padding: max(22px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom)); }
-      .eight-ball-reel-logo { width: 72px; height: 72px; }
       .reel-hero-title { font-size: 2.2rem; }
       .eight-ball-reel-intro:has([aria-expanded=true]) .eight-ball-reel-brand { display: none; }
       .daily-choice { justify-content: safe center; }
