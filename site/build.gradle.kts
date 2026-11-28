@@ -2,8 +2,11 @@ import com.varabyte.kobweb.gradle.application.util.configAsKobwebApplication
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import java.io.File
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.HexFormat
+import javax.xml.parsers.DocumentBuilderFactory
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 
@@ -141,6 +144,19 @@ val generateEightBallManifest = tasks.register("generateEightBallManifest") {
             parentFile.mkdirs()
             writeText(JsonOutput.prettyPrint(JsonOutput.toJson(entries)) + "\n")
         }
+
+        // Reuse the validated publication plan; never advertise reserved or archived shots.
+        val siteOrigin = "https://guesstheshot.com"
+        val sitemapUrls = listOf("$siteOrigin/", "$siteOrigin/players") + plans
+            .filterNot { (_, _, meta) -> meta["archived"] == true || meta["challengeOnly"] == true }
+            .map { (_, id, _) -> "$siteOrigin/?shot=${URLEncoder.encode(id, StandardCharsets.UTF_8)}" }
+        publicationRoot.get().asFile.resolve("public/sitemap.xml").writeText(buildString {
+            appendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
+            appendLine("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">")
+            // IDs are restricted above and percent-encoded, so these URLs contain no XML metacharacters.
+            sitemapUrls.forEach { url -> appendLine("  <url><loc>$url</loc></url>") }
+            appendLine("</urlset>")
+        }, Charsets.UTF_8)
     }
 }
 
@@ -150,10 +166,52 @@ tasks.configureEach {
     }
 }
 
+val verifySearchDiscovery = tasks.register("verifySearchDiscovery") {
+    group = "verification"
+    description = "Checks the published sitemap and permissive crawler rules against the shot catalog."
+    dependsOn("jsProcessResources")
+    val publicResources = layout.buildDirectory.dir("processedResources/js/main/public")
+    doLast {
+        val publicRoot = publicResources.get().asFile
+        val xmlFactory = DocumentBuilderFactory.newInstance().apply {
+            isNamespaceAware = true
+            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+        }
+        val document = xmlFactory.newDocumentBuilder().parse(publicRoot.resolve("sitemap.xml"))
+        val namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
+        check(document.documentElement.localName == "urlset" && document.documentElement.namespaceURI == namespace) {
+            "Sitemap must be an XML sitemap using the standard namespace"
+        }
+        val locations = document.getElementsByTagNameNS(namespace, "loc")
+        val urls = (0 until locations.length).map { locations.item(it).textContent }
+        val manifest = JsonSlurper().parse(publicRoot.resolve("8ball/index.json")) as List<*>
+        val practiceIds = manifest.map { it as Map<*, *> }.filter { entry ->
+            val metaPath = (entry["metaPath"] as String).substringBefore('?').removePrefix("/")
+            val meta = JsonSlurper().parse(publicRoot.resolve(metaPath)) as Map<*, *>
+            meta["archived"] != true && meta["challengeOnly"] != true
+        }.map { it["id"] as String }
+        val expectedUrls = listOf("https://guesstheshot.com/", "https://guesstheshot.com/players") +
+            practiceIds.map { "https://guesstheshot.com/?shot=${URLEncoder.encode(it, StandardCharsets.UTF_8)}" }
+        check(urls == expectedUrls && urls.distinct().size == urls.size) {
+            "Sitemap must contain exactly the homepage, player selection and unique public practice shots"
+        }
+        val robotsRules = publicRoot.resolve("robots.txt").readLines(Charsets.UTF_8)
+            .map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+        check(robotsRules == listOf("User-agent: *", "Allow: /", "Sitemap: https://guesstheshot.com/sitemap.xml")) {
+            "robots.txt must allow crawling and point to the production sitemap"
+        }
+        logger.lifecycle("Verified ${urls.size} sitemap URLs (${practiceIds.size} public practice shots) and robots.txt")
+    }
+}
+
+tasks.named("check") {
+    dependsOn(verifySearchDiscovery)
+}
+
 kobweb {
     app {
         index {
-            description.set("Practice 8-ball pattern play, 9-ball position play and 10-ball shot selection. Predict the expert’s next shot, then watch the video to see what happens.")
+            description.set("Practice 8-ball, 9-ball and 10-ball pattern play. Predict the expert’s next shot, then watch the video to see what happens.")
             faviconPath.set("/images/guess-the-shot-favicon.svg")
         }
     }

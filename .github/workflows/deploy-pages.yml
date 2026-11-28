@@ -45,7 +45,7 @@ jobs:
           KOBWEB_EXPORT_NUM_THREADS: '1'
         run: |
           chmod +x gradlew
-          ./gradlew :site:kobwebExport --no-daemon --stacktrace \
+          ./gradlew :site:verifySearchDiscovery :site:kobwebExport --no-daemon --stacktrace \
             -PkobwebReuseServer=false \
             -PkobwebEnv=DEV \
             -PkobwebRunLayout=FULLSTACK \

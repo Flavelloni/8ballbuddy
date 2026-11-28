@@ -54,6 +54,25 @@ Its numeral is outlined, without an external font dependency. Image-generation
 prompts and provenance are recorded in `artwork/branding/generation-prompts.json`.
 Internal package names, repository names, `/8ball/` media paths and shot IDs stay stable.
 
+## Search discovery
+
+`/robots.txt` allows crawling, including the JavaScript, layouts and videos, and
+advertises `https://guesstheshot.com/sitemap.xml`.
+The normal build generates `/sitemap.xml` alongside the shot manifest from the
+same validated publication plan. It lists the homepage, `/players`, and the
+existing `/?shot=...` URLs for public practice shots. Archived shots, reserved
+daily-challenge shots, test routes, player-introduction variants and annotation
+previews are not listed. Adding, removing or changing a shot's publication flags
+updates the sitemap on the next build; there is no hand-maintained URL list.
+Sitemap omission is not an access restriction or an indexing block.
+
+Run `./gradlew :site:verifySearchDiscovery` to validate the processed sitemap
+against the public catalog and check that crawler access remains open. This
+verification also runs with `:site:check`.
+After deployment, submit `https://guesstheshot.com/sitemap.xml` in Google Search
+Console. The sitemap uses ordinary page URLs only; it does not add video metadata,
+canonical tags, new shot pages or any visible interface changes.
+
 ## Shot Data
 
 ### 9-ball support
