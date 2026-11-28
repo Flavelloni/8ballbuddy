@@ -60,7 +60,7 @@ internal fun InstallAppButton() {
             } else instructions=!instructions
         },modifier=Modifier.attrsModifier {
             classes("reel-subtle-button")
-            attr("aria-label","Install 8-Ball Buddy");attr("aria-expanded",instructions.toString())
+            attr("aria-label","Install Guess the Shot");attr("aria-expanded",instructions.toString())
         }) { FaDownload();SpanText("Install app");FaChevronDown() }
         if(instructions) {
             val apple=js("/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)") as Boolean

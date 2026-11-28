@@ -16,15 +16,16 @@ import org.jetbrains.compose.web.css.px
 
 @Composable
 internal fun ReelBrandHeader(onHome: () -> Unit, enabled: Boolean, showSound: Boolean,
-    onChoosePlayer: (() -> Unit)? = null, onChallenge: (() -> Unit)? = null, challengeAvailable: Boolean = false) {
+    onChoosePlayer: (() -> Unit)? = null, onChallenge: (() -> Unit)? = null, challengeAvailable: Boolean = false,
+    challengeEnabled: Boolean = true) {
     Row(Modifier.fillMaxWidth().attrsModifier { classes("reel-topbar") },
         verticalAlignment=Alignment.CenterVertically) {
         Button(onClick={onHome()},enabled=enabled,modifier=Modifier.attrsModifier {
-            classes("reel-brand-home");attr("aria-label","8-Ball Buddy home");attr("title","Back to home")
+            classes("reel-brand-home");attr("aria-label","Guess the Shot home");attr("title","Back to home")
         }) {
             Row(Modifier.gap(9.px),verticalAlignment=Alignment.CenterVertically) {
-                Image(BasePath.prependTo("/images/pool-ball-icon.svg"),"",Modifier.width(28.px).height(28.px))
-                SpanText("8-Ball Buddy")
+                Image(BasePath.prependTo("/images/guess-the-shot-icon.png"),"",Modifier.width(28.px).height(28.px))
+                SpanText("Guess the Shot")
             }
         }
         Row(Modifier.attrsModifier { classes("reel-header-actions") }, verticalAlignment=Alignment.CenterVertically) {
@@ -39,7 +40,7 @@ internal fun ReelBrandHeader(onHome: () -> Unit, enabled: Boolean, showSound: Bo
                 }
             }
             onChallenge?.let { challenge ->
-                Button(onClick={challenge()}, enabled=enabled, modifier=Modifier.attrsModifier {
+                Button(onClick={challenge()}, enabled=enabled && challengeEnabled, modifier=Modifier.attrsModifier {
                     classes("reel-header-action", "reel-header-challenge")
                     attr("aria-label",if(challengeAvailable) "Play today's challenge" else "Challenge overview")
                     attr("title",if(challengeAvailable) "New daily challenge" else "Challenge overview")

@@ -85,7 +85,7 @@ fun YouTubeTestPage() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SpanText("YouTube test", Modifier.fontSize(0.8.cssRem).color(Color.rgb(0x94C9B5)).weight(1))
-                A(href = BasePath.prependTo("/"), attrs = Modifier.fontSize(0.8.cssRem).color(Color.rgb(0x94C9B5)).toAttrs()) { Text("Back to 8ballbuddy") }
+                A(href = BasePath.prependTo("/"), attrs = Modifier.fontSize(0.8.cssRem).color(Color.rgb(0x94C9B5)).toAttrs()) { Text("Back to Guess the Shot") }
             }
             Box(Modifier.fillMaxWidth().weight(1).minHeight(0.px).position(Position.Relative)) {
                 val current = shot

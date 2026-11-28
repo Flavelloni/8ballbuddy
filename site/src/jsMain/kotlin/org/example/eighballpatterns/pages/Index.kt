@@ -55,7 +55,6 @@ import org.example.eighballpatterns.model.buildEightBallReelFeedback
 import org.example.eighballpatterns.model.shuffledBrowseShots
 import org.example.eighballpatterns.model.availableBrowsePlayers
 import org.example.eighballpatterns.model.practiceShotGroups
-import org.example.eighballpatterns.model.shouldContinueInPractice
 import kotlin.random.Random
 import org.w3c.dom.HTMLVideoElement
 
@@ -156,6 +155,10 @@ internal fun EightBallReelsPage(startWithPlayerChoice: Boolean = false) {
                         requestedIndex,
                     )
                     routeReady = true
+                } else if (!initialChallenge) {
+                    // Browsing never waits for Firebase or opens a daily attempt.
+                    position = ReelPosition(ReelStage.Welcome)
+                    routeReady = true
                 }
                 loadError = null
             },
@@ -233,9 +236,6 @@ internal fun EightBallReelsPage(startWithPlayerChoice: Boolean = false) {
 
     fun destination(delta: Int): ReelPosition {
         if (position.stage == ReelStage.ChallengeResults) return practiceResume
-        if (position.stage == ReelStage.Welcome && challengeMode && attempt?.complete == true) {
-            return ReelPosition(ReelStage.ChallengeResults)
-        }
         val shotCount = reelShots.orEmpty().size
         if (shotCount == 0) return position
         return if (challengeMode && position.stage == ReelStage.Shot && position.shotIndex == shotCount - 1) {
@@ -296,8 +296,9 @@ internal fun EightBallReelsPage(startWithPlayerChoice: Boolean = false) {
         routeReady = true
     }
 
-    fun startChallenge(showWelcome: Boolean = false) {
+    fun startChallenge() {
         val available = loadedShots ?: return
+        if (!daily.authReady || daily.busy) return
         challengeError = null
         openingChallenge = true
         if (!challengeMode && position.stage in listOf(ReelStage.Player, ReelStage.Shot)) practiceResume = position
@@ -310,7 +311,6 @@ internal fun EightBallReelsPage(startWithPlayerChoice: Boolean = false) {
                 challengeMode = true
                 openingChallenge = false
                 position = ReelPosition(when {
-                    showWelcome -> ReelStage.Welcome
                     active.complete -> ReelStage.ChallengeResults
                     else -> ReelStage.Player
                 }, active.answers.size)
@@ -324,10 +324,10 @@ internal fun EightBallReelsPage(startWithPlayerChoice: Boolean = false) {
     }
 
     LaunchedEffect(loadedShots, daily.authReady, daily.statusDate, daily.busy) {
-        if (loadedShots != null && daily.authReady && daily.statusDate != null && !daily.busy && !routeReady && !bootstrapRequested) {
+        if (initialChallenge && loadedShots != null && daily.authReady && daily.statusDate != null && !daily.busy && !routeReady && !bootstrapRequested) {
             bootstrapRequested = true
-            if (shouldContinueInPractice(currentChallengeDate(), daily.attempt, initialChallenge)) browse(null, showWelcome = true)
-            else startChallenge(showWelcome = true)
+            // An explicit shared challenge link is also an intentional entry.
+            startChallenge()
         }
     }
 
@@ -476,20 +476,19 @@ internal fun EightBallReelsPage(startWithPlayerChoice: Boolean = false) {
             ReelPreview(target, shot, players[shot?.meta?.player?.trim()?.lowercase()], challengeMode && !fromResults, displayedStats)
         },
         onHome = if(position.stage==ReelStage.Welcome) null else ({
-            if(!daily.busy && resultFlash==null) {
-                resetPrediction()
-                if (attempt?.complete == true) browse(selectedPlayer, resume = true, showWelcome = true)
-                else startChallenge(showWelcome = true)
+            if((!challengeMode || !daily.busy) && resultFlash==null) {
+                browse(selectedPlayer, resume = true, showWelcome = true)
             }
         }),
-        homeEnabled = !openingChallenge && !editingChallengeName && !daily.busy && resultFlash==null && shareShot==null,
+        homeEnabled = !openingChallenge && !editingChallengeName && (!challengeMode || !daily.busy) && resultFlash==null && shareShot==null,
         onChoosePlayer = if(!challengeMode && routeReady && position.stage!=ReelStage.PlayerChoice) ({
             playerChoiceReturn = position
             position = ReelPosition(ReelStage.PlayerChoice)
         }) else null,
         onChallenge = if(routeReady && position.stage!=ReelStage.Welcome && !challengeMode) ({
-            startChallenge(showWelcome = daily.attempt?.challenge?.date != currentChallengeDate())
+            startChallenge()
         }) else null,
+        challengeEnabled = daily.authReady && !daily.busy,
         challengeAvailable = attempt?.complete != true,
         showSound = position.stage==ReelStage.Shot,
         onNext = { moveReel(1) },
@@ -503,7 +502,7 @@ internal fun EightBallReelsPage(startWithPlayerChoice: Boolean = false) {
                 loadedShots?.isEmpty() == true -> EightBallReelMessage("No shots.")
                 openingChallenge && (daily.error != null || challengeError != null) -> EightBallChallengeStartError(
                     challengeError ?: daily.error.orEmpty(),
-                    onRetry = { startChallenge(showWelcome = true) }, onBrowse = { browse(selectedPlayer, resume = true) })
+                    onRetry = { startChallenge() }, onBrowse = { browse(selectedPlayer, resume = true) })
                 openingChallenge && routeReady -> PoolLoading("Opening today's challenge…")
                 !startWithPlayerChoice && !routeReady && (daily.error != null || challengeError != null) -> EightBallChallengeStartError(
                     challengeError ?: daily.error.orEmpty(),

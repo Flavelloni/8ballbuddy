@@ -1,4 +1,4 @@
-# 8-Ball Buddy
+# Guess the Shot
 
 A single-page Kobweb app migrated from the `/8-ball-prediction-reels` page in
 `kobweb-site`. The reels experience is now the home page at `/`.
@@ -45,10 +45,14 @@ remove any added navigation link/import, and make `EightBallReelLayoutOverlay` p
 
 ## Branding
 
-The 8-ball logo with its mint ring and dots is in
-`site/src/jsMain/resources/public/images/pool-ball-icon.svg`. The opening reel
-and browser favicon share this asset. It uses flat colors and outlined artwork
-so it stays sharp without external fonts or image services.
+The site is branded **Guess the Shot** at https://guesstheshot.com. The opening
+reel uses the approved glossy four-ball `images/guess-the-shot-hero.png` above
+the name. The header uses its matching single 8-ball `images/guess-the-shot-icon.png`.
+Installed-app icons use the glossy 8-ball on the site's dark green background;
+`images/guess-the-shot-favicon.svg` is the simplified small-size version.
+Its numeral is outlined, without an external font dependency. Image-generation
+prompts and provenance are recorded in `artwork/branding/generation-prompts.json`.
+Internal package names, repository names, `/8ball/` media paths and shot IDs stay stable.
 
 ## Shot Data
 
@@ -70,7 +74,8 @@ saved quarter answers and practice flags preserved.
 Scratches/off-table finishes have no valid quarter and must not be imported.
 
 In practice and daily challenges, players select a quarter on the photograph,
-then reveal. Dotted dividers and a light highlight stay aligned during zoom.
+then reveal. Dotted dividers, a stronger mint fill, a solid selected-quarter
+outline and a central check mark stay aligned during zoom.
 Player descriptions show a 9-ball and “9-ball”; feedback uses the existing
 thumbs-up/down and names the landing quarter. Daily answers use the existing
 numeric answer transport, validated as quarters 1–4 server-side. Rebuild and
@@ -139,7 +144,7 @@ still works outside the enlarged image. Zoom resets when changing shots.
 The welcome page offers **Install app**. Supported browsers show their native
 installation prompt; iPhone/iPad users get Add to Home Screen instructions.
 The web manifest uses relative URLs so repository-base-path deployments work.
-PNG icons are rendered from the existing vector logo. There is no service
+PNG icons use the matching glossy single 8-ball artwork. There is no service
 worker or offline video cache: installed users still need internet, and receive
 normal website updates. Unsupported browsers can continue using the website.
 Desktop users also get circular previous/next reel buttons. Player introductions
@@ -260,7 +265,7 @@ time after the layout image loads, and resets when entering another attempt.
 
 ## Player Photos
 
-Erik Gårdelöf, Emil André Gangfløt, and Kim Soo Garmark use locally stored CueScore portraits
+Erik Gårdelöf, Emil André Gangfløt, Kim Soo Garmark, and Nina Torvund use locally stored CueScore portraits
 (reuse permission confirmed by the site owner). Their profile links are recorded
 in `players.json`; the introduction keeps a CueScore credit link. Optional
 `country` and `countryFlagUrl` fields display a small accessible national flag
@@ -269,6 +274,7 @@ flags are served locally, not hotlinked. Original portrait downloads:
 
 - Erik: https://img.cuescore.com/image/e/4/e1266df8dfc9edb21a9816bb8c812135.png?t=1569668287
 - Emil: https://img.cuescore.com/image/9/4/963ffedb0da7bc8fa83237386abda13b.png?t=1771601925
+- Nina: https://img.cuescore.com/image/e/4/ec37bf27b912833da5b472f7701397df.png?t=1687292181
 - Flags: CueScore `/img/flags/png-country-4x2-none/res-40x30/se.png` and `no.png`.
 
 Jayson Shaw and Albin Ouschan also use locally stored portraits (reuse permission
@@ -277,7 +283,7 @@ confirmed by the site owner). Original downloads:
 - Jayson: https://worldnineballtour.com/wp-content/uploads/Jayson-Shaw-4.png
 - Albin: https://worldnineballtour.com/wp-content/uploads/albin-ouschan_profile.webp
 
-All five portraits are tracked under `site/src/jsMain/resources/public/images/players`.
+All six portraits are tracked under `site/src/jsMain/resources/public/images/players`.
 `imageUrl` selects the displayed local image; `imageSourceUrl` is only the photo
 credit link in More details and does not fetch the displayed portrait.
 
@@ -329,13 +335,14 @@ the transformed image bounds so selections remain aligned during the pulse.
 
 ## Daily Challenge
 
-The main entrance is daily-first. Keep the welcome reel, then go directly to
-the day's player introductions and shots, without mode selection or nickname
-entry. Every unanswered challenge shot retains its player introduction. Saved
-partial rounds resume after the welcome; the final reveal automatically opens
-results. Normal visits always open the welcome reel. A browser that completed
-today's round continues from welcome into practice; unfinished or new UTC rounds
-continue into the challenge. Shared shot links still open their specific shot.
+Normal visits open the welcome reel, then continue into the scrolling practice
+feed, without mode selection or nickname entry. Practice starts as soon as the
+catalog loads and does not wait for Firebase authentication or challenge status.
+Home returns to the welcome reel with practice as its next destination, regardless
+of challenge progress. The header's Daily challenge button explicitly opens or
+resumes today's round; shared `?challenge=` links also remain explicit entries.
+Every unanswered challenge shot retains its player introduction, and the final
+reveal opens results. Shared shot links still open their specific practice shot.
 
 Practice has no mandatory player picker. **Choose player** in its header opens
 the existing selector; Back to shots returns to the same position. The trophy
@@ -429,16 +436,19 @@ One-time setup:
 3. Commit and push these changes to `master`. Watch **Actions > Deploy GitHub Pages**
    for the deployment result and published URL.
 
-For the current `Flavelloni/8ballbuddy` repository, the default address is
-https://flavelloni.github.io/8ballbuddy/. No personal access token, `gh-pages`
-branch, or separately purchased domain is required. The repository must be
+The primary address is https://guesstheshot.com, configured as the custom domain
+for `Flavelloni/8ballbuddy`. The original Pages address is
+https://flavelloni.github.io/8ballbuddy/ and redirects to the configured domain.
+The old `8ballbuddy.com` domain redirects separately through Cloudflare. No
+personal access token or `gh-pages` branch is required. The repository must be
 eligible for GitHub Pages on your GitHub plan; public repositories can use it
 on GitHub Free.
 
-The workflow reads the actual Pages base path and applies it only in the CI
-checkout before exporting. Local development stays at `/`; repository sites
-use `/8ballbuddy/`. If you later configure a custom domain in Settings > Pages,
-rerun the workflow so the generated paths match the new address. The uploaded
+The custom-domain deployment and local development both use `/`, so the
+checked-in configuration has no repository base path. A deployment on the
+default repository address without a custom domain would instead need
+`/8ballbuddy/`. Rerun the workflow after changing the Pages domain so the
+generated site matches the new address. The uploaded
 artifact is `site/.kobweb/site`, not the Kotlin source or the dev build.
 
 To test a repository-path export locally, temporarily add `basePath: "8ballbuddy"`

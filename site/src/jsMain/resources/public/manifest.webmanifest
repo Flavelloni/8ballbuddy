@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "8-Ball Buddy",
-  "short_name": "8ballbuddy",
-  "description": "Tap the ball, predict the next shot, and watch real pool matches.",
+  "name": "Guess the Shot",
+  "short_name": "Guess the Shot",
+  "description": "Predict the next ball or the cue ball's landing quarter, then watch real pool shots unfold.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

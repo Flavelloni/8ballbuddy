@@ -11,6 +11,15 @@
     "imageSourceUrl": "https://worldnineballtour.com/players/albin-ouschan/",
     "imagePosition": "center"
   },
+  "Nina Torvund": {
+    "imageUrl": "/images/players/nina-torvund.png",
+    "imageCredit": "CueScore",
+    "imageSourceUrl": "https://cuescore.com/player/Nina+Torvund/1006406",
+    "imagePosition": "center",
+    "country": "Norway",
+    "countryFlagUrl": "/images/flags/no.png",
+    "Club": "OBK"
+  },
   "Lance Ireland": {
     "FargoRating": 708,
     "FargoSource": "Fargo App",

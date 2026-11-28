@@ -154,7 +154,7 @@ kobweb {
     app {
         index {
             description.set("Predict the next ball in 8-ball or the cue ball's landing quarter in 9-ball, then watch the reveal.")
-            faviconPath.set("/images/pool-ball-icon.svg")
+            faviconPath.set("/images/guess-the-shot-favicon.svg")
         }
     }
 }

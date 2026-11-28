@@ -6,14 +6,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DailyChallengeTest {
-    @Test fun onlyTodaysCompletedRoundContinuesToPracticeAfterWelcome() {
-        val completed = DailyChallengeAttempt(DailyChallenge("2026-11-15",listOf("a")),listOf(ChallengeAnswer("a",1,1,100)))
-        assertTrue(shouldContinueInPractice("2026-11-15",completed))
-        assertFalse(shouldContinueInPractice("2026-11-16",completed))
-        assertFalse(shouldContinueInPractice("2026-11-15",completed,true))
-        assertFalse(shouldContinueInPractice("2026-11-15",completed.copy(answers=emptyList())))
-        assertFalse(shouldContinueInPractice("2026-11-15",null))
-    }
     @Test fun groupsAdvanceDirectlyToThePlayerAndRemainReversibleAcrossTheFeedLoop() {
         val firstIntro = ReelPosition(ReelStage.Player)
         assertEquals(firstIntro, firstIntro.previous())

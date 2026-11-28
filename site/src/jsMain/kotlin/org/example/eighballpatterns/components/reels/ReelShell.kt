@@ -60,7 +60,7 @@ internal fun ensureEightBallReelsStyles() {
         .layout-ball-button:focus-visible { outline: 2px solid #b7ffe0; outline-offset: 2px; }
         @keyframes ballSelectionPulse { from { transform: translate(-50%,-50%) scale(.85); opacity: 1; } to { transform: translate(-50%,-50%) scale(2.5); opacity: 0; } }
         .ball-selection-pulse { animation: ballSelectionPulse .48s ease-out both; }
-        .table-quarter-button:focus-visible { background: rgba(148,201,181,.18) !important; }
+        .table-quarter-button:focus-visible { background: rgba(183,255,224,.42) !important; }
         .layout-image-frame { width: var(--layout-width); height: var(--layout-height); }
         @keyframes predictionPop { 0% { transform: scale(.45); opacity: 0; } 45% { transform: scale(1.12); opacity: 1; } 70%,100% { transform: scale(1); opacity: 1; } }
         .prediction-pop { animation: predictionPop .6s cubic-bezier(.2,.8,.2,1) both; }
@@ -75,19 +75,19 @@ internal fun ensureEightBallReelsStyles() {
         @media (prefers-reduced-motion: reduce) { .pool-loading-ball { animation: none; } }
         .eight-ball-reel-intro { gap: 24px; padding: 32px; }
         .eight-ball-reel-brand { gap: 16px; }
-        .eight-ball-reel-logo { width: 128px; height: 128px; flex-shrink: 0; }
+        .eight-ball-reel-logo { width: min(320px, 80vw); height: auto; flex-shrink: 0; }
         @container eight-ball-ball-tray (max-width: calc(308px + 2.76rem)) {
           .eight-ball-seven-picker { max-width: calc(177px + 1.38rem); }
         }
         @media (max-height: 650px) {
           .eight-ball-reel-intro { gap: 16px; padding: 20px; }
           .eight-ball-reel-brand { gap: 12px; }
-          .eight-ball-reel-logo { width: 80px; height: 80px; }
+          .eight-ball-reel-logo { width: min(250px, 72vw); height: auto; }
         }
         @media (max-height: 440px) {
           .eight-ball-reel-intro { gap: 10px; padding: 12px; }
           .eight-ball-reel-brand { flex-direction: row; align-items: center; }
-          .eight-ball-reel-logo { width: 48px; height: 48px; }
+          .eight-ball-reel-logo { width: 120px; height: auto; }
         }
     """.trimIndent() + "\n" + dailyChallengeStyles + "\n" + reelDesignStyles
     document.head?.appendChild(style)
@@ -128,12 +128,10 @@ internal fun EightBallReelIntro(onStart: () -> Unit, canStart: Boolean = true) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Img(
-                src = BasePath.prependTo("/images/pool-ball-icon.svg"),
-                alt = "8-Ball Buddy logo",
+                src = BasePath.prependTo("/images/guess-the-shot-hero.png"),
+                alt = "Guess the Shot: 9, 8, 3 and 10 pool balls",
                 attrs = {
                     classes("eight-ball-reel-logo")
-                    attr("width", "128")
-                    attr("height", "128")
                     attr("draggable", "false")
                 },
             )
@@ -145,7 +143,7 @@ internal fun EightBallReelIntro(onStart: () -> Unit, canStart: Boolean = true) {
                     .color(Colors.White)
                     .attrsModifier {classes("reel-hero-title")}.toAttrs()
             ) {
-                Text("8-Ball Buddy")
+                Text("Guess the Shot")
             }
         }
 
@@ -181,6 +179,7 @@ internal fun EightBallReelsShell(
     onChoosePlayer: (() -> Unit)? = null,
     onChallenge: (() -> Unit)? = null,
     challengeAvailable: Boolean = false,
+    challengeEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     var viewportScale by remember { mutableStateOf(reelViewportScale()) }
@@ -227,7 +226,7 @@ internal fun EightBallReelsShell(
         ) {
             ReelScrollPages(pager,pageKey,previousKey,nextKey,
                 scrollLocked || isReelViewportZoomed(viewportScale),onSettled,preview,content)
-            onHome?.let { ReelBrandHeader(it,homeEnabled,showSound,onChoosePlayer,onChallenge,challengeAvailable) }
+            onHome?.let { ReelBrandHeader(it,homeEnabled,showSound,onChoosePlayer,onChallenge,challengeAvailable,challengeEnabled) }
         }
         if(nextKey != null || previousKey != null) Column(Modifier.attrsModifier { classes("desktop-reel-navigation");attr("aria-label","Reel navigation") }) {
             SilkButton(onClick={onPrevious()},enabled=canPrevious,modifier=Modifier.attrsModifier {attr("aria-label","Previous reel page");attr("title","Previous reel page")}) { FaArrowUp() }

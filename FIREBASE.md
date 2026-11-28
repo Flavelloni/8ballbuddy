@@ -76,12 +76,13 @@ again. New player profiles are created automatically; no database reset is neede
 
 ## Player Names and Return Visits
 
-Welcome leads directly into the daily round, retaining player introductions.
-There is no mode-choice or nickname-entry reel. Anonymous sign-in and a unique
-server-assigned adjective/noun name happen automatically while welcome loads.
-Normal return visits always show welcome. Completed-today identities then continue
-into practice; unfinished or new UTC rounds continue into the challenge. The practice header's trophy opens
-the round/overview and Choose player opens the optional practice selector.
+Welcome leads into practice scrolling without waiting for Firebase. There is no
+mode-choice or nickname-entry reel, and loading the welcome does not start a daily
+attempt or sign in anonymously. The header's trophy explicitly opens or resumes
+the daily round; shared `?challenge=` links are also explicit entries. Anonymous
+sign-in and a unique server-assigned adjective/noun name happen when a player
+opens their first challenge. Home returns to welcome followed by practice.
+Choose player opens the optional practice selector.
 
 The results page's Rename button validates and reserves a 3–20-character name.
 Reservations are case-insensitive and retained after a rename. The authenticated
