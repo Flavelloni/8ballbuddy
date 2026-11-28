@@ -153,7 +153,7 @@ tasks.configureEach {
 kobweb {
     app {
         index {
-            description.set("Predict the next ball in 8-ball or the cue ball's landing quarter in 9-ball, then watch the reveal.")
+            description.set("Practice 8-ball pattern play, 9-ball position play and 10-ball shot selection. Predict the expert’s next shot, then watch the video to see what happens.")
             faviconPath.set("/images/guess-the-shot-favicon.svg")
         }
     }

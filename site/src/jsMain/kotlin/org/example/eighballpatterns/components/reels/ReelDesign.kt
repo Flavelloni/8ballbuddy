@@ -131,7 +131,7 @@ internal val reelDesignStyles = """
     .eight-ball-reel-intro h1 { letter-spacing: -.06em; }
     .reel-hero-title { font-size: 2.55rem; }
     .eight-ball-reel-logo { filter: drop-shadow(0 0 32px #9ae6b91a); }
-    .reel-hero-copy { max-width: 310px; text-wrap: balance; }
+    .reel-hero-copy { max-width: 310px; font-size: .9rem; color: #a9c3b5; text-wrap: balance; }
     .reel-start-cue.reel-start-cue { background: transparent; border: 0; color: #b1cabb; font-size: .8rem; padding: 12px 20px; }
     .reel-start-cue > .kobweb-row { gap: 10px; }
     .reel-touch-label { display: none; }

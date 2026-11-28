@@ -147,6 +147,15 @@ internal fun EightBallReelIntro(onStart: () -> Unit, canStart: Boolean = true) {
             }
         }
 
+        P(
+            attrs = Modifier
+                .margin(0.px)
+                .lineHeight(1.45)
+                .attrsModifier { classes("reel-hero-copy") }.toAttrs()
+        ) {
+            Text("Interactive pool training: Predict the expert’s next shot. Would you play it the same way?")
+        }
+
         Box(Modifier.height(52.px), contentAlignment = Alignment.Center) {
             if (!canStart) PoolLoading("Loading…")
             else SilkButton(onClick={onStart()},modifier=Modifier
