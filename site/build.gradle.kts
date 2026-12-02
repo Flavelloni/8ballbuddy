@@ -147,7 +147,7 @@ val generateEightBallManifest = tasks.register("generateEightBallManifest") {
 
         // Reuse the validated publication plan; never advertise reserved or archived shots.
         val siteOrigin = "https://guesstheshot.com"
-        val sitemapUrls = listOf("$siteOrigin/", "$siteOrigin/players") + plans
+        val sitemapUrls = listOf("$siteOrigin/", "$siteOrigin/players", "$siteOrigin/about") + plans
             .filterNot { (_, _, meta) -> meta["archived"] == true || meta["challengeOnly"] == true }
             .map { (_, id, _) -> "$siteOrigin/?shot=${URLEncoder.encode(id, StandardCharsets.UTF_8)}" }
         publicationRoot.get().asFile.resolve("public/sitemap.xml").writeText(buildString {
@@ -190,15 +190,19 @@ val verifySearchDiscovery = tasks.register("verifySearchDiscovery") {
             val meta = JsonSlurper().parse(publicRoot.resolve(metaPath)) as Map<*, *>
             meta["archived"] != true && meta["challengeOnly"] != true
         }.map { it["id"] as String }
-        val expectedUrls = listOf("https://guesstheshot.com/", "https://guesstheshot.com/players") +
+        val expectedUrls = listOf("https://guesstheshot.com/", "https://guesstheshot.com/players", "https://guesstheshot.com/about") +
             practiceIds.map { "https://guesstheshot.com/?shot=${URLEncoder.encode(it, StandardCharsets.UTF_8)}" }
         check(urls == expectedUrls && urls.distinct().size == urls.size) {
-            "Sitemap must contain exactly the homepage, player selection and unique public practice shots"
+            "Sitemap must contain exactly the homepage, player selection, About page and unique public practice shots"
         }
         val robotsRules = publicRoot.resolve("robots.txt").readLines(Charsets.UTF_8)
             .map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
         check(robotsRules == listOf("User-agent: *", "Allow: /", "Sitemap: https://guesstheshot.com/sitemap.xml")) {
             "robots.txt must allow crawling and point to the production sitemap"
+        }
+        val favicon = javax.imageio.ImageIO.read(publicRoot.resolve("images/guess-the-shot-favicon.png"))
+        check(favicon != null && favicon.width == 96 && favicon.height == 96) {
+            "The search favicon must be a valid 96x96 PNG"
         }
         logger.lifecycle("Verified ${urls.size} sitemap URLs (${practiceIds.size} public practice shots) and robots.txt")
     }
@@ -212,7 +216,7 @@ kobweb {
     app {
         index {
             description.set("Practice 8-ball, 9-ball and 10-ball pattern play. Predict the expert’s next shot, then watch the video to see what happens.")
-            faviconPath.set("/images/guess-the-shot-favicon.svg")
+            faviconPath.set("/images/guess-the-shot-favicon.png")
         }
     }
 }

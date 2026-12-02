@@ -138,6 +138,9 @@ internal val reelDesignStyles = """
     @media (pointer: coarse) { .reel-touch-label { display: inline; } .reel-scroll-label { display: none; } }
     @media (hover: hover) and (pointer: fine) { .reel-swipe-hint { display: none; } }
     .reel-install { width: 100%; max-width: 320px; }
+    .reel-about-link.reel-about-link { display: inline-flex; align-items: center; justify-content: center; min-height: 36px;
+      padding: 0 10px; color: #95aea1; font-size: .73rem; text-decoration: none; flex-shrink: 0; }
+    .reel-about-link.reel-about-link:hover { color: #edf6f0; text-decoration: underline; text-underline-offset: 4px; }
     .reel-install-instructions { padding: 14px; border: 1px solid #ffffff12; border-radius: 14px; background: #122219; text-align: left; }
     .reel-install-instructions span { color: #adc6b7; }
     .reel-player-choice { box-sizing: border-box; padding: calc(90px + env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom)); }

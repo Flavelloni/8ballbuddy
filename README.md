@@ -49,17 +49,29 @@ The site is branded **Guess the Shot** at https://guesstheshot.com. The opening
 reel uses the approved glossy four-ball `images/guess-the-shot-hero.png` above
 the name. The header uses its matching single 8-ball `images/guess-the-shot-icon.png`.
 Installed-app icons use the glossy 8-ball on the site's dark green background;
-`images/guess-the-shot-favicon.svg` is the simplified small-size version.
-Its numeral is outlined, without an external font dependency. Image-generation
+`images/guess-the-shot-favicon.png` is the simplified 96x96 favicon for browsers
+and Google Search. It is rendered from the retained `guess-the-shot-favicon.svg`;
+its numeral is outlined, without an external font dependency. Image-generation
 prompts and provenance are recorded in `artwork/branding/generation-prompts.json`.
 Internal package names, repository names, `/8ball/` media paths and shot IDs stay stable.
+
+## About the game
+
+The landing screen's discreet **About & how it works** link opens `/about`, a
+normally scrolling page using the reel palette, typography and 8-ball branding.
+It explains the prediction format, the daily-challenge entry and footage/photo
+credits. The featured players are strong, experienced, or both; matching their
+choice is the scoring rule, not proof that other shots are wrong. Back-to-play
+and player-selection links lead into the existing app. No creator credentials,
+endorsement or contact details are invented. The page has its own title and
+description and is included in the sitemap.
 
 ## Search discovery
 
 `/robots.txt` allows crawling, including the JavaScript, layouts and videos, and
 advertises `https://guesstheshot.com/sitemap.xml`.
 The normal build generates `/sitemap.xml` alongside the shot manifest from the
-same validated publication plan. It lists the homepage, `/players`, and the
+same validated publication plan. It lists the homepage, `/players`, `/about`, and the
 existing `/?shot=...` URLs for public practice shots. Archived shots, reserved
 daily-challenge shots, test routes, player-introduction variants and annotation
 previews are not listed. Adding, removing or changing a shot's publication flags
@@ -68,10 +80,10 @@ Sitemap omission is not an access restriction or an indexing block.
 
 Run `./gradlew :site:verifySearchDiscovery` to validate the processed sitemap
 against the public catalog and check that crawler access remains open. This
-verification also runs with `:site:check`.
+verification also runs with `:site:check` and validates the PNG favicon.
 After deployment, submit `https://guesstheshot.com/sitemap.xml` in Google Search
 Console. The sitemap uses ordinary page URLs only; it does not add video metadata,
-canonical tags, new shot pages or any visible interface changes.
+canonical tags or new shot pages.
 
 ## Shot Data
 

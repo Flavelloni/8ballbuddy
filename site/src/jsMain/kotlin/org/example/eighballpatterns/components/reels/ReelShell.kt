@@ -30,6 +30,7 @@ import com.varabyte.kobweb.silk.components.icons.fa.FaAnglesUp
 import com.varabyte.kobweb.silk.components.icons.fa.FaArrowUp
 import com.varabyte.kobweb.silk.components.icons.fa.FaArrowDown
 import com.varabyte.kobweb.silk.components.icons.fa.FaChevronDown
+import com.varabyte.kobweb.silk.components.navigation.Link
 import com.varabyte.kobweb.silk.components.forms.Button as SilkButton
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -166,6 +167,11 @@ internal fun EightBallReelIntro(onStart: () -> Unit, canStart: Boolean = true) {
             }
         }
         InstallAppButton()
+        Link(
+            path = BasePath.prependTo("/about"),
+            text = "About & how it works",
+            modifier = Modifier.attrsModifier { classes("reel-about-link") },
+        )
     }
 }
 
